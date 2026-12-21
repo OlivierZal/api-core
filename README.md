@@ -222,7 +222,7 @@ the twelve hooks you implement:
 | `clearPersistedSession()`     | Clear every stored session value, such as the token and its expiry.                                                                                                                |
 | `clearRegistry()`             | Empty the device registry, so that a signed-out client exposes nothing.                                                                                                            |
 | `hasPersistedSession()`       | Say whether a stored session is worth trying at start-up.                                                                                                                          |
-| `reuseSucceeded()`            | Say whether that attempt left a usable session.                                                                                                                                    |
+| `reuseSucceeded()`            | Say whether that attempt left a session to reuse. Judge the session, not what the attempt read of the registry.                                                                    |
 | `needsSessionRefresh()`       | Say whether the session must be refreshed before the next request.                                                                                                                 |
 | `performSessionRefresh()`     | Refresh it. An error fails the request that triggered the refresh.                                                                                                                 |
 | `reauthenticate()`            | Recover after the server refused the session. Resolving `true` replays the request once.                                                                                           |

@@ -558,12 +558,19 @@ export abstract class SessionAPI<TSyncParams = unknown> implements Disposable {
   protected abstract reauthenticate(): Promise<boolean>
 
   /**
-   * Subclass hook: whether the {@link tryReuseSession} probe ended in
-   * a reusable state. A `true` promises the {@link initialize}
-   * template that the instance is authenticated and the registry has
-   * been verified against the server; success semantics differ per
-   * API, which is why this stays a hook while the probe skeleton lives
-   * in {@link tryReuseSession}.
+   * Subclass hook: whether the {@link tryReuseSession} probe left a
+   * session to reuse. A `true` tells the {@link initialize} template
+   * that no sign-in is owed, and promises nothing of the registry: the
+   * probe refreshes it best-effort, so it may still be empty, and the
+   * next sync heals it. Answer on the SESSION, never on what the probe
+   * could read of the registry. A `false` over a session the server
+   * has just accepted spends a full sign-in that is answered the same
+   * registry, at every start, and with no credentials stored the
+   * template reads it as a session that died and announces the loss.
+   * How a dialect knows that its session stands is its own (a
+   * credential it holds, an identity the server returned), which is
+   * why this stays a hook while the probe skeleton lives in
+   * {@link tryReuseSession}.
    * @returns `true` when the probe left a usable session.
    */
   protected abstract reuseSucceeded(): boolean
@@ -628,14 +635,14 @@ export abstract class SessionAPI<TSyncParams = unknown> implements Disposable {
   /**
    * Post-construction lifecycle hook. Every subclass `create()`
    * factory must delegate to this method — it is the sole path that
-   * guarantees the invariant at instance-creation time: a successful
-   * return leaves the registry populated whenever credentials or a
-   * persisted session are available.
+   * restores a session at instance-creation time: on return, a
+   * persisted session has been probed or the stored credentials tried,
+   * and the registry is populated when the server let it be read.
    *
    * Two-branch template:
    * 1. `tryReuseSession` — if the subclass can reuse a persisted
-   *    session (and populate the registry in the process), we are
-   *    done.
+   *    session, we are done: the probe refreshed the registry
+   *    best-effort on its way.
    * 2. Otherwise, {@link resumeSession} runs — best-effort restore
    *    from persisted credentials. Does nothing (silently) if no
    *    credentials are persisted, so the "no creds + no session"
@@ -1064,7 +1071,8 @@ export abstract class SessionAPI<TSyncParams = unknown> implements Disposable {
    * a credential rejection, so clearing persisted state from this path
    * would destroy valid sessions on a boot-time network blip. Clearing
    * is owned by {@link clearPersistedSession}'s callers only.
-   * @returns `true` on reuse + registry populated; `false` otherwise.
+   * @returns `true` when the persisted session is reused, whatever the
+   * probe could read of the registry; `false` otherwise.
    */
   protected async tryReuseSession(): Promise<boolean> {
     if (!this.hasPersistedSession()) {
