@@ -564,9 +564,10 @@ export abstract class SessionAPI<TSyncParams = unknown> implements Disposable {
    * probe refreshes it best-effort, so it may still be empty, and the
    * next sync heals it. Answer on the SESSION, never on what the probe
    * could read of the registry. A `false` over a session the server
-   * has just accepted spends a full sign-in that is answered the same
-   * registry, at every start, and with no credentials stored the
-   * template reads it as a session that died and announces the loss.
+   * has just accepted spends a full sign-in that buys a second read of
+   * the registry and no more, at every start, and with no credentials
+   * stored the template reads it as a session that died and announces
+   * the loss.
    * How a dialect knows that its session stands is its own (a
    * credential it holds, an identity the server returned), which is
    * why this stays a hook while the probe skeleton lives in

@@ -867,9 +867,10 @@ refresh is best-effort, by the paragraph above. Two never tried
 (melcloud Classic and heatzy answer on the credential they hold), and
 the one that did was the one that was wrong. melcloud Home answered
 `false` whenever the listing could not be read, over tokens the server
-had just accepted: `initialize()` then spent a full sign-in, answered
-the same listing, at every start (at every request for a host whose
-client lives one request), and with no credentials stored
+had just accepted: `initialize()` then spent a full sign-in, which
+bought a second read of the listing and no more, at every start (at
+every request for a host whose client lives one request), and with no
+credentials stored
 `#isLossDefinitive()` read that `false` as a session that died and
 announced the loss. melcloud-api 62.4.1 fixed its hook, and both SDK
 kernels pin the rule since. The template cannot enforce it, a boolean
