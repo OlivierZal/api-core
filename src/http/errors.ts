@@ -29,7 +29,10 @@ const redactParams = (
   Object.fromEntries(
     Object.entries(params).map(([key, value]) => [
       key,
-      redaction.isSensitive(key) ? REDACTED : redaction.redactValue(value),
+      // A `null` stays one, as in the body walk: nothing is there.
+      value !== null && redaction.isSensitive(key)
+        ? REDACTED
+        : redaction.redactValue(value),
     ]),
   )
 

@@ -322,7 +322,7 @@ Seven keys are always redacted:
 `authorization`, `cookie`, `email`, `password`, `set-cookie`, `token`
 and `username`. A key matches by its whole name, whatever its case, and
 its value reads `******` in every `HttpError` and every logged request
-and response.
+and response. A `null` stays `null`: it says that nothing is there.
 
 One word can name a person's entry in one object and your API's own
 label in another. Declare the word, then name the parent key under
