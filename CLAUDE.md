@@ -777,6 +777,32 @@ token-exchange ones) do not; the adoption PRs rewrite them to the
 one-line form, and melcloud-api routes its `safeRequest` line through
 `logFailure` in the same PR.
 
+**A sign-in the USER asks for writes why it did not complete (2.6.0,
+2026-12-22).** Only the restore of a stored pair did. `authenticate()`
+threw and left one line, `Automatic sign-ins paused for 15 minutes after
+a rejected login`, which reads the same whatever the server said; the
+hosts answer their user with a sentence of their own and drop the error,
+so the reason reached nothing at all. Two com.melcloud reports of one
+user (issue #1820), sent to show a MELCloud Home sign-in refused six
+times, held that line six times over and could not say whether the pair
+was wrong, the account asked for a step of its own, or the server was
+down. The SDK had known each time. `authenticate()` now writes
+`Sign-in did not complete:` through `logFailure`, whatever stopped it, a
+refusal, a transport failure (which left no line at all) or the enforced
+sync, and throws as before. "Did not complete", not "failed": under a
+`RegistrySyncError` the pair was accepted. The round-trip itself is the
+private `#signIn`, shared with `#runStoredSignIn`, so a restore keeps its
+own label and one failure is never told twice. Logging beside a throw is
+against the usual advice, and meant: the host that catches is the one
+that has always dropped it, four times out of four (settings page and
+pairing, in both apps).
+With it, a restore looks for the stored pair BEFORE it reads the gate:
+with none, `Automatic sign-ins are paused — the session restore is
+deferred for 13 min` was written, and a timer held, for a session that
+did not exist: the first of those reports opens with that line, and
+nothing is attempted at its deadline. The same timer kept
+`#settleUnservableCycle` from re-arming the heartbeat.
+
 **A loss is announced only when it is definitive (2.4.0).** Field
 report 2026-11-07, com.heatzy: one Gizwits `400` that was a server
 hiccup, not a token verdict, was read as an expired token (every `400`

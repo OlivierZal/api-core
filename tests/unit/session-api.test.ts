@@ -802,6 +802,22 @@ describe(SessionAPI, () => {
       expect(harness.seen).toContain('doAuthenticate')
     })
 
+    // Nothing is stored after a refused first sign-in, so there is no
+    // session to restore: announcing a deferred restore there sent a
+    // diagnostic report's reader after a pair that did not exist, and
+    // held a timer that could only fire on nothing.
+    it('defers nothing when no pair is stored', async () => {
+      const store = createStore()
+      const logger = createLogger()
+      store.values.set('loginBackoffUntil', String(Date.now() + MS_PER_MINUTE))
+      using harness = new Harness({ logger, settingManager: store.manager })
+
+      await expect(harness.resumeSession()).resolves.toBe(false)
+
+      expect(logger.log).not.toHaveBeenCalled()
+      expect(vi.getTimerCount()).toBe(0)
+    })
+
     it('defers a window once, however many resumes are refused', async () => {
       const store = withCredentials(createStore())
       const logger = createLogger()
@@ -1222,6 +1238,68 @@ describe(SessionAPI, () => {
       expect(store.values.get('password')).toBe('previous')
     })
 
+    // A host shows its user a sentence of its own and drops the error, so
+    // the reason reaches a diagnostic report here or nowhere: a refused
+    // sign-in used to leave the pause line alone, which reads the same
+    // whatever the server said.
+    it.each([
+      {
+        line: 'Sign-in did not complete: AuthenticationError: Wrong password.',
+        scenario: 'the server refused',
+        fail: (harness: Harness): void => {
+          harness.authError = new AuthenticationError('Wrong password.')
+        },
+      },
+      {
+        line: 'Sign-in did not complete: TypeError: fetch failed',
+        scenario: 'no server answered',
+        fail: (harness: Harness): void => {
+          harness.authError = new TypeError('fetch failed')
+        },
+      },
+      {
+        line: 'Sign-in did not complete: RegistrySyncError: Signed in, but the registry could not be verified — caused by HttpError: Status 503',
+        scenario: 'the server took, its registry then unread',
+        fail: (harness: Harness): void => {
+          harness.enforceError = createServerError(503)
+        },
+      },
+    ])('writes one line on a sign-in $scenario', async ({ fail, line }) => {
+      const logger = createLogger()
+      using harness = new Harness({
+        logger,
+        settingManager: createStore().manager,
+      })
+      fail(harness)
+
+      await expect(harness.authenticate(CREDENTIALS)).rejects.toThrow(Error)
+
+      expect(
+        vi
+          .mocked(logger.error)
+          .mock.calls.filter(([label]) =>
+            String(label).startsWith('Sign-in did not complete:'),
+          ),
+      ).toStrictEqual([[line]])
+    })
+
+    it('keeps the error object of a sign-in that broke on a programming error', async () => {
+      const logger = createLogger()
+      using harness = new Harness({
+        logger,
+        settingManager: createStore().manager,
+      })
+      const error = new Error('login code broke')
+      harness.authError = error
+
+      await expect(harness.authenticate(CREDENTIALS)).rejects.toThrow(error)
+
+      expect(logger.error).toHaveBeenCalledWith(
+        'Sign-in did not complete:',
+        error,
+      )
+    })
+
     // The explicit sign-out always wins over the work it overlapped.
     it('discards a sign-in that a sign-out raced', async () => {
       const store = createStore()
@@ -1271,6 +1349,11 @@ describe(SessionAPI, () => {
       await expect(harness.resumeSession()).resolves.toBe(false)
       expect(logger.error).toHaveBeenCalledWith(
         'Session resume failed: AuthenticationError: rejected',
+      )
+      // The restore words its own failure: the line of a sign-in the
+      // user asked for would say the same thing twice.
+      expect(logger.error).not.toHaveBeenCalledWith(
+        expect.stringContaining('Sign-in did not complete'),
       )
     })
 
