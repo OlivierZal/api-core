@@ -595,6 +595,10 @@ export abstract class SessionAPI<TSyncParams = unknown> implements Disposable {
    * Credentials are persisted only once the server accepts them: a
    * rejected attempt leaves the stored pair and any live session
    * untouched (the backoff still arms and the error still surfaces).
+   *
+   * A sign-in that does not complete writes one line naming why, then
+   * throws: a host answers its user with a sentence of its own, and the
+   * reason would otherwise reach no log.
    * @param credentials - Explicit username/password.
    * @throws An {@link AuthenticationError} when the server refuses the
    * credentials.
@@ -610,19 +614,12 @@ export abstract class SessionAPI<TSyncParams = unknown> implements Disposable {
    * pre-existing live session as "signed in, stale list".
    */
   public async authenticate(credentials: LoginCredentials): Promise<void> {
-    const epoch = this.#logOutEpoch
-    const sequence = this.#nextSignInTicket()
     try {
-      await this.doAuthenticate(credentials)
+      await this.#signIn(credentials)
     } catch (error) {
-      this.#armLoginBackoff(error)
+      logFailure(this.logger, 'Sign-in did not complete:', error)
       throw error
     }
-    // The sign-in round-trip is ACCEPTED from here on, and nothing
-    // below can un-accept it: `#finishLogin` may still reject, but on
-    // the registry, never on the credential.
-    this.#acceptedSignIns += 1
-    await this.#settleAcceptedSignIn(credentials, epoch, sequence)
   }
 
   /**
@@ -723,8 +720,8 @@ export abstract class SessionAPI<TSyncParams = unknown> implements Disposable {
    * session stays untouched, but the sync-cycle epilogue stops
    * reading it as signed-in until a sign-in is accepted again.
    *
-   * On success, the registry is populated (delegates to
-   * {@link authenticate}).
+   * On success, the registry is populated: the sign-in is the one
+   * {@link authenticate} runs.
    * @returns `true` when the sign-in round-trip was ACCEPTED —
    * including one whose enforced post-auth sync then failed, because
    * the session it established stands; `false` for "no persisted
@@ -1120,12 +1117,17 @@ export abstract class SessionAPI<TSyncParams = unknown> implements Disposable {
   // concurrent lifecycle paths share one sign-in round-trip instead of
   // racing the login-backoff gate.
   async #attemptResumeSession(): Promise<boolean> {
+    // The pair before the gate: with none stored there is nothing to
+    // defer, and a restore announced for later would name one.
+    const credentials = this.#resolvePersistedCredentials()
+    if (credentials === null) {
+      return false
+    }
     if (this.#isLoginBackedOff()) {
       this.#deferResumeToBackoffDeadline()
       return false
     }
-    const credentials = this.#resolvePersistedCredentials()
-    return credentials !== null && this.#runStoredSignIn(credentials)
+    return this.#runStoredSignIn(credentials)
   }
 
   /**
@@ -1442,7 +1444,7 @@ export abstract class SessionAPI<TSyncParams = unknown> implements Disposable {
   async #runStoredSignIn(credentials: LoginCredentials): Promise<boolean> {
     const acceptedBefore = this.#acceptedSignIns
     try {
-      await this.authenticate(credentials)
+      await this.#signIn(credentials)
       return true
     } catch (error) {
       return this.#reportResumeFailure(error, acceptedBefore)
@@ -1617,6 +1619,25 @@ export abstract class SessionAPI<TSyncParams = unknown> implements Disposable {
         failureReason(error),
       )
     )
+  }
+
+  // The sign-in round-trip and what follows an accepted one, for both
+  // callers: a sign-in the user asked for and the restore of a stored
+  // pair. Each writes its own line on a failure.
+  async #signIn(credentials: LoginCredentials): Promise<void> {
+    const epoch = this.#logOutEpoch
+    const sequence = this.#nextSignInTicket()
+    try {
+      await this.doAuthenticate(credentials)
+    } catch (error) {
+      this.#armLoginBackoff(error)
+      throw error
+    }
+    // The sign-in round-trip is ACCEPTED from here on, and nothing
+    // below can un-accept it: `#finishLogin` may still reject, but on
+    // the registry, never on the credential.
+    this.#acceptedSignIns += 1
+    await this.#settleAcceptedSignIn(credentials, epoch, sequence)
   }
 
   // The innermost wrapper around the raw dispatch, on reads only (a

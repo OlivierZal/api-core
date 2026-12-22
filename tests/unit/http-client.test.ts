@@ -165,7 +165,7 @@ describe('httpError', () => {
           Persist: true,
         },
         method: 'post',
-        params: { password: 'in-query', trace: 'keep' },
+        params: { password: 'in-query', token: null, trace: 'keep' },
         url: '/Login',
       },
       response: { data: null, headers: {}, status: 500 },
@@ -177,8 +177,11 @@ describe('httpError', () => {
       Password: '******',
       Persist: true,
     })
-    expect(error.config?.params?.password).toBe('******')
-    expect(error.config?.params?.trace).toBe('keep')
+    expect(error.config?.params).toStrictEqual({
+      password: '******',
+      token: null,
+      trace: 'keep',
+    })
   })
 
   // An upstream can answer a refusal as JSON TEXT and the failed body

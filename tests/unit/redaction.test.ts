@@ -286,6 +286,26 @@ describe.concurrent(createRedaction, () => {
     expect(baseRedaction.redactValue(true)).toBe(true)
   })
 
+  // A `null` holds no secret, and masking it told a reader of a value
+  // where there is none: a scene that is set reads like no scene at all.
+  it('leaves a null under a sensitive key as it is, whatever the tier', () => {
+    const redaction = createRedaction(['passcode'], {
+      personalDataKeys: ['Scene'],
+    })
+
+    expect(
+      redaction.redactValue({
+        Device: { Passcode: null, Scene: null },
+        Passcode: '',
+        Scene: { ID: 1 },
+      }),
+    ).toStrictEqual({
+      Device: { Passcode: null, Scene: null },
+      Passcode: REDACTED,
+      Scene: REDACTED,
+    })
+  })
+
   it('redacts sensitive keys inside form-encoded string bodies', () => {
     const params = asParams(
       baseRedaction.redactValue(
