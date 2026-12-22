@@ -807,8 +807,7 @@ With it, a restore looks for the stored pair BEFORE it reads the gate:
 with none, `Automatic sign-ins are paused — the session restore is
 deferred for 13 min` was written, and a timer held, for a session that
 did not exist: the first of those reports opens with that line, and
-nothing is attempted at its deadline. The same timer kept
-`#settleUnservableCycle` from re-arming the heartbeat.
+nothing is attempted at its deadline.
 
 **A loss is announced only when it is definitive (2.4.0).** Field
 report 2026-11-07, com.heatzy: one Gizwits `400` that was a server
