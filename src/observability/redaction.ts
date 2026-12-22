@@ -174,7 +174,11 @@ const createValueRedaction = (
     return Object.fromEntries(
       Object.entries(value).map(([key, property]) => [
         key,
-        isSensitiveUnder(key, parent) ? REDACTED : redactUnder(property, key),
+        // A `null` is the absence of a value and stays one: the mask
+        // over it told a reader of something where there is nothing.
+        property !== null && isSensitiveUnder(key, parent)
+          ? REDACTED
+          : redactUnder(property, key),
       ]),
     )
   }

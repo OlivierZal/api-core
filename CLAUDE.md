@@ -224,6 +224,13 @@ SDKs re-export it exactly like `RegistrySyncError`.
   only blank more, never less, and neither SDK nests an object in a
   param; making the two seats agree would take an enclosing-key
   argument on `redactValue`, a contract change for a case no wire has.
+  A `null` under a blanked key is printed as `null` since 2.6.0, for
+  both tiers. The mask over it told a reader of a value where there is
+  none: in a dump of a MELCloud write, a scene that is set read like no
+  scene at all, on a unit whose setpoint "comes back" (the second reading
+  of melcloud-api 62.3.1 named it). Absence is the one value that opens
+  no account and names nobody; an empty string stays masked, since it is
+  still what someone typed.
 - **One record, one line, bodies bounded (1.11.0 and 1.12.0,
   2026-10-12).** `APICallLogData.toString()` emits compact JSON, and a
   `requestData`/`responseData` whose redacted serialisation exceeds
