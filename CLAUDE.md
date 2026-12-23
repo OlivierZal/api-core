@@ -1072,7 +1072,17 @@ one typed host.
   observability, resilience, api, errors) are node-only in every
   consumer and keep the modern-API freedom — the redaction engine's
   iterator helpers depend on it. Composed from the configs preset's
-  `webviewFloorBlock`; never re-derive it by hand.
+  `webviewFloorBlock`; never re-derive it by hand. The suite holds
+  them (`tests/unit/webview-floor.test.ts`), on what the lint itself
+  says it floors: every published entry is on the floor or named there
+  as node-only (the root barrel and `./testing`), and no floor file
+  takes a VALUE from a module of this repository off the floor, by an
+  import, a re-export or a dynamic import. An `import type`
+  declaration erases and is free, which is how `fire-and-forget.ts`
+  reads its `Logger`; an inline `type` specifier is not, its statement
+  stays. A package is not followed (`temporal.ts` re-exports
+  `temporal-polyfill`). The test loads the lint's config, so it needs
+  the install floor like the lint does.
 
 ## Consumers re-export, surfaces stay theirs
 
