@@ -7,7 +7,8 @@ import { type Config, defineConfig } from 'eslint/config'
 // The deep mechanism layers (http, observability, resilience, api,
 // errors) are node-only in every consumer and keep the modern-API
 // freedom the device Node allows (the redaction engine uses iterator
-// helpers).
+// helpers). `tests/unit/webview-floor.test.ts` holds this list to the
+// published entries and to every module they take a value from.
 const WEBVIEW_FLOOR_FILES = [
   'src/fire-and-forget.ts',
   'src/temporal.ts',
