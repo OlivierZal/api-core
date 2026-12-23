@@ -1,8 +1,10 @@
 // Re-export of `temporal-polyfill` as the single Temporal entry point
-// for the rest of the codebase. Node 22 (the minimum supported runtime)
-// does not yet ship native `Temporal`; the polyfill stays bundled
-// until Node 22 reaches EOL (April 2027), at which point this module
-// and the dependency can be replaced with `globalThis.Temporal`.
+// for the rest of the codebase. Two runtimes this package serves have
+// no native `Temporal`: Node 22, the Homey's own, and the phone engines
+// a page may load this module in (Safari has it from 27.3). The polyfill
+// stays as long as either is served, so the end of life of Node 22 does
+// not lift it. A Node version does not prove `Temporal` either: a Node
+// built without a Rust toolchain leaves it out, with a warning.
 // The polyfill's default entrypoint delegates to the native `Temporal`
 // when the runtime provides one, so newer runtimes get the native
 // implementation through this same import.
