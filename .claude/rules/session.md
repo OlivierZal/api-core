@@ -43,7 +43,9 @@ The record is `.claude/decisions/session.md`.
   is its one protected read.
 - A loss is announced only when it is definitive: the stored credential
   was refused, or a session died with nothing to sign back in with. Any
-  other failure is retried a minute later and announces nothing.
+  other failure announces nothing and is retried: a throttle at the end of
+  the pause the server announced, two hours at most, and the rest a minute
+  later.
 
 ## Concurrency
 
