@@ -70,6 +70,10 @@ The record is `.claude/decisions/session.md`.
 - A mutation holds the sync timer until three seconds after its answer. A
   hold delays the next tick and never brings it forward. A read holds
   nothing.
-- Windows and durations read `performance.now()`, never the wall clock.
+- Two clocks, by what the value is for. A duration, the retry guard, the
+  sync timer and the failure streaks live in memory and read
+  `performance.now()`, which no clock change moves. A pause on sign-ins is
+  stored and has to survive a restart, so its deadline is a wall-clock
+  instant; so is the rate-limit gate's.
 - `authenticate()` logs why a sign-in did not complete and throws as well:
   every host has dropped that error.

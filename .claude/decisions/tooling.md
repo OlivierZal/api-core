@@ -23,7 +23,7 @@ Run the FULL suite before any push; check real exit codes:
   `@olivierzal/configs` library preset plus this repo's overlay: the
   HTTP reason-phrase naming exemption scoped to `src/http/status.ts`,
   the webview floor on the consumer-bundleable leaves, and the `u`-flag
-  regex pin over all of `src` (see Runtime floors).
+  regex pin over all of `src` (see `runtime-floors.md`).
 - `npm run typecheck` — the native TypeScript 7 compiler, reached by its
   explicit path (`node ./node_modules/@typescript/native/bin/tsc`).
   Never shorten it. Not because a bare `tsc` runs the wrong compiler
