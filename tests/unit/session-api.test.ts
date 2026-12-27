@@ -373,7 +373,7 @@ class Harness extends SessionAPI<SyncParams> {
     if (this.authError !== undefined) {
       // The prescribed consumer shape: the narrowed error where the
       // wire means an auth failure, the original rethrown BARE
-      // otherwise — never `?? error` (CLAUDE.md, the seam paragraph).
+      // otherwise — never `?? error` (`.claude/rules/session.md`).
       const authError = this.shouldNarrowAuthFailures
         ? this.toAuthFailure(this.authError, REJECTED_MESSAGE)
         : null

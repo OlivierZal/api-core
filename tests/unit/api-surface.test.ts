@@ -70,7 +70,8 @@ const EXPECTED = [
 // the barrel executes under coverage and the published surface is
 // pinned both ways: a drop AND an addition of a value export fail here
 // before a consumer's adoption train finds the hole. An intentional
-// barrel change edits this list and re-counts the CLAUDE.md ledger.
+// barrel change edits this list and re-counts the ledger of
+// `.claude/decisions/surface.md`.
 describe('public surface', () => {
   it('exports exactly the pinned value names from the root barrel', async () => {
     const api = await import('../../src/index.ts')

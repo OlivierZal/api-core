@@ -440,7 +440,8 @@ export abstract class SessionAPI<TSyncParams = unknown> implements Disposable {
     this.#transport = transport
     // The labelled logger, like every other seat: a host running two
     // labelled clients must see which one a diagnostic report's
-    // auto-sync line came from (see CLAUDE.md, reconciliation 2).
+    // auto-sync line came from (`.claude/decisions/session.md`,
+    // reconciliation 2).
     // The auto-timer runs the same best-effort refresh as the reuse
     // probe: `syncRegistry()`, the one registry hook a subclass declares
     // (2.0.0 — until then a `syncCallback` option restated it).
