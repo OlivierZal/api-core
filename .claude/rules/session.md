@@ -61,8 +61,12 @@ The record is `.claude/decisions/session.md`.
 
 ## Timers
 
-- Only the `catch` around `doAuthenticate` arms the login backoff, and
-  only for an `AuthenticationError`.
+- Two things pause automatic sign-ins, under one stored deadline
+  (`loginBackoffUntil`). A refusal or a throttle, from the `catch` around
+  `doAuthenticate` and nowhere else: fifteen minutes, or the server's own
+  window. And a restore that fails for any other reason: one minute, which
+  keeps a five-second refresh from turning an outage into a sign-in per
+  tick. A failed `authenticate()` that is no refusal pauses nothing.
 - A backoff gate that refuses owes one retry at its deadline: without it
   nothing starts the sync timer again. A definitive refusal owes none, and
   its pair waits for the user. Keep the delay bounded: past 2^31-1 ms,

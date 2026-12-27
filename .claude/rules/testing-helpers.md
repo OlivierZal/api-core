@@ -18,6 +18,7 @@ The record is `.claude/decisions/testing-helpers.md`.
   one that carries its secret keys and that its `instanceof` accepts.
 - `mockFetchResponse` drops the body on 204, 205 and 304, the statuses for
   which `Response` refuses one.
-- A suite that moves the clock stubs `Temporal.Now` through
-  `mockTemporalNowInstant` or `mockTemporalNowZoned`: a faked `Date` never
-  reaches a runtime that ships `Temporal`.
+- Under fake timers, a suite routes `Temporal.Now` as well, through
+  `mockTemporalNowInstant` or `mockTemporalNowZoned`. A runtime that ships
+  `Temporal` keeps reading the real clock otherwise: the suite passes on
+  Node 22 and fails on the latest one.
