@@ -9,8 +9,8 @@ workflow expected before opening a pull request.
   floor of the toolchain (`nvm use` / `fnm use` pick it up).
   `engines.node` in [`package.json`](package.json) is a different, lower
   number (`>=22.20.0`): what the code needs where it runs, derived in
-  `CLAUDE.md` → Runtime floors — a clone on 22.20 runs the package but
-  cannot install its dev tree
+  [`.claude/decisions/runtime-floors.md`](.claude/decisions/runtime-floors.md)
+  — a clone on 22.20 runs the package but cannot install its dev tree
 - npm 10+
 - A GitHub personal access token with the `read:packages` scope, exported
   as `NODE_AUTH_TOKEN` — [`.npmrc`](.npmrc) reads that variable to fetch
