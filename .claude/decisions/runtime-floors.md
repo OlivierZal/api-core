@@ -24,6 +24,10 @@ day. When the two disagree, the rule is right and this file is history.
   is the one thing `.nvmrc` must tell it. One rule for the four
   libraries since the configs 5.0.0 adoptions (2026-09-07); it moves
   when configs re-derives it, never by hand here.
+- **`.nvmrc` stopped naming a floor on 2026-12-31.** It is the Node to
+  develop on, 26, decided in configs, whose record on dependencies has
+  the reasons and the measures. `engines` did not move, and `dist` comes
+  out the same to the byte on 22.24.0 and on 26.15.1.
 - **`u`-flag regexes over all of `src`** — the consuming SDKs are
   bundled INTO their apps' phone webviews (melcloud-api's `/constants`
   values are inlined into shipped widget bundles), and the worst engine

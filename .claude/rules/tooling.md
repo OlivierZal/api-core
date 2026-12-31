@@ -12,8 +12,9 @@ paths:
 
 The record is `.claude/decisions/tooling.md`.
 
-- `.nvmrc` is the install floor configs derives for the family. It moves
-  with an adoption of configs, never by hand.
+- `.nvmrc` is the Node the family is developed on, `26`, decided in configs.
+  It says nothing of the Homey's, Node 22: `engines` states that one, and
+  the Node 22 leg of the CI is alone in testing on it.
 - `typedoc` and its two plugins are pinned here: configs names them in its
   preset and declares them in no field an installer reads.
 - `build` empties `dist` before it emits, in the same script: `tsc` never
