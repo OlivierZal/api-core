@@ -11,8 +11,9 @@ day. When the two disagree, the rule is right and this file is history.
   this package ships inside the SDKs, which install as production
   dependencies of the Homey apps, whose measured device floor is Node
   22.20. Re-derive on change; never copy a sibling's number blindly.
-- **`.nvmrc` is the INSTALL floor — 22.23.0 — not the engines floor,
-  and it is derived in configs, not here.** It names the lowest Node
+- **`.nvmrc` was the INSTALL floor — 22.23.0 — not the engines floor,
+  and derived in configs, not here, until 2026-12-31** (`tooling.md` has
+  what it is since). It named the lowest Node
   the toolchain configs pulls into every consumer installs on
   (`eslint-plugin-es-x` requires `^22.23.0 || ^24.18.0 || >=26.4.0`,
   the intersection with `eslint-plugin-package-json`'s

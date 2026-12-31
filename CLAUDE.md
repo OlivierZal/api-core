@@ -7,7 +7,7 @@ lifecycle, the resilience policies. Published to GitHub Packages as
 
 ESM only. The code runs on the Homey, Node 22.20 or later (`engines`),
 and three modules also reach the web pages of the phone app. `.nvmrc`
-names a newer Node, the one the tooling needs.
+names a newer Node, the one to develop on.
 
 ## Commands
 
