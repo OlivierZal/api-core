@@ -11,6 +11,13 @@ Shared API-client core for the OlivierZal SDKs (`melcloud-api`,
 consumer — adoption is a reviewed PR per release, never a range. ESM
 only, Node >= 22.20.
 
+## The Node to develop on
+
+`.nvmrc` holds `26` since 2026-12-31, by a decision made in configs, whose
+record on dependencies has the reasons and the measures. Until then it
+named the install floor, 22.23.0. `engines` did not move, and `dist` comes out
+the same to the byte on 22.24.0 and on 26.15.1.
+
 ## Commands
 
 Run the FULL suite before any push; check real exit codes:

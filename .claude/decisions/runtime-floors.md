@@ -11,8 +11,9 @@ day. When the two disagree, the rule is right and this file is history.
   this package ships inside the SDKs, which install as production
   dependencies of the Homey apps, whose measured device floor is Node
   22.20. Re-derive on change; never copy a sibling's number blindly.
-- **`.nvmrc` is the INSTALL floor — 22.23.0 — not the engines floor,
-  and it is derived in configs, not here.** It names the lowest Node
+- **`.nvmrc` was the INSTALL floor — 22.23.0 — not the engines floor,
+  and derived in configs, not here, until 2026-12-31** (`tooling.md` has
+  what it is since). It named the lowest Node
   the toolchain configs pulls into every consumer installs on
   (`eslint-plugin-es-x` requires `^22.23.0 || ^24.18.0 || >=26.4.0`,
   the intersection with `eslint-plugin-package-json`'s
@@ -24,10 +25,6 @@ day. When the two disagree, the rule is right and this file is history.
   is the one thing `.nvmrc` must tell it. One rule for the four
   libraries since the configs 5.0.0 adoptions (2026-09-07); it moves
   when configs re-derives it, never by hand here.
-- **`.nvmrc` stopped naming a floor on 2026-12-31.** It is the Node to
-  develop on, 26, decided in configs, whose record on dependencies has
-  the reasons and the measures. `engines` did not move, and `dist` comes
-  out the same to the byte on 22.24.0 and on 26.15.1.
 - **`u`-flag regexes over all of `src`** — the consuming SDKs are
   bundled INTO their apps' phone webviews (melcloud-api's `/constants`
   values are inlined into shipped widget bundles), and the worst engine
